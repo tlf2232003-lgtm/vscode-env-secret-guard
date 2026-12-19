@@ -1,0 +1,21 @@
+{
+  "name": "env-secret-guard",
+  "displayName": "Env & API Key Secret Guard",
+  "description": "Real-time, 100% offline detection of leaked API keys, tokens and private keys (.env, OpenAI, Anthropic, AWS, GitHub, Stripe, Slack, Solana, EVM, Binance, PEM) with masked diagnostics and .env drift checks.",
+  "version": "1.0.0",
+  "publisher": "soldevtools",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Linters", "Other"],
+  "keywords": ["secrets", "security", "env", "dotenv", "api key", "leak", "scanner", "private key"],
+  "repository": { "type": "git", "url": "https://github.com/tlf2232003-lgtm/vscode-env-secret-guard" },
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "scripts": { "test": "node --test" },
+  "contributes": {
+    "commands": [
+      { "command": "envSecretGuard.scanCurrentFile", "title": "Env Secret Guard: Scan Current File" },
+      { "command": "envSecretGuard.checkEnvDrift", "title": "Env Secret Guard: Check .env Drift" }
+    ]
+  }
+}
