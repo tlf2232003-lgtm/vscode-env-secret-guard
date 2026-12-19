@@ -29,10 +29,9 @@ const RULES = [
   ['telegram-bot-token', 'high', /\b\d{8,10}:AA[A-Za-z0-9_\-]{33}\b/g, 'Telegram bot token'],
   ['jwt', 'medium', /\beyJ[A-Za-z0-9_\-]{10,}\.eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\b/g, 'JSON Web Token'],
   ['pem-private-key', 'critical', /-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED |PGP )?PRIVATE KEY(?: BLOCK)?-----/g, 'PEM private key'],
-  ['solana-keypair-json', 'critical', /\[\s*(?:\d{1,3}\s*,\s*){63}\d{1,3}\s*\]/g, 'Solana keypair JSON byte array (64 bytes)'],
-  ['solana-private-key-base58', 'critical', new RegExp('(?:solana|phantom|keypair|wallet|private[_-]?key|secret[_-]?key|privkey)[^\\n]{0,40}?[\'"=:\\s]\\s*[\'"]?(' + B58 + '{86,90})[\'"]?(?!' + B58 + ')', 'gi'), 'Solana base58 private key', 1],
-  ['evm-private-key', 'critical', /(?:private[_-]?key|priv[_-]?key|privkey|eth[_-]?key|wallet[_-]?key|signer[_-]?key|deployer[_-]?key|secret[_-]?key)[^\n]{0,30}?[=:\s]\s*['"]?(0x)?([a-fA-F0-9]{64})(?![a-fA-F0-9])/gi, 'EVM private key (64 hex)', 2],
-  ['binance-credential', 'critical', /\bBINANCE[_-]?(?:API[_-]?KEY|API[_-]?SECRET|SECRET[_-]?KEY|SECRET)\b\s*[=:]\s*['"]?([A-Za-z0-9]{32,128})/gi, 'Binance API key/secret assignment', 1, 3.0],
+  ['byte-array-private-key-json', 'critical', /\[\s*(?:\d{1,3}\s*,\s*){63}\d{1,3}\s*\]/g, 'Private key JSON byte array (64 bytes)'],
+  ['base58-private-key', 'critical', new RegExp('(?:keypair|private[_-]?key|secret[_-]?key|privkey)[^\\n]{0,40}?[\'"=:\\s]\\s*[\'"]?(' + B58 + '{86,90})[\'"]?(?!' + B58 + ')', 'gi'), 'Base58-encoded private key', 1],
+  ['hex-private-key', 'critical', /(?:private[_-]?key|priv[_-]?key|privkey|eth[_-]?key|secret[_-]?key)[^\n]{0,30}?[=:\s]\s*['"]?(0x)?([a-fA-F0-9]{64})(?![a-fA-F0-9])/gi, 'Hex-encoded private key (64 hex)', 2],
   ['generic-secret-assignment', 'medium', /\b([A-Za-z0-9_.\-]*(?:secret|token|passwd|password|api[_-]?key|apikey|access[_-]?key|private[_-]?key|auth[_-]?key|client[_-]?secret)[A-Za-z0-9_.\-]*)\s*(?:=|:|=>)\s*['"]?([^\s'",;#]{16,})/gi, 'Generic high-entropy secret assignment', 2, 3.6],
 ].map(([id, severity, regex, message, group = 0, minEntropy = 0]) => ({ id, severity, regex, message, group, minEntropy }));
 
@@ -56,7 +55,7 @@ function mask(secret) {
   return s.slice(0, keep) + '*'.repeat(Math.min(16, n - 2 * keep)) + s.slice(-keep);
 }
 
-function validSolanaArray(text) {
+function validByteArray(text) {
   const vals = (text.match(/\d+/g) || []).map(Number);
   return vals.length === 64 && vals.every((v) => v >= 0 && v <= 255) && new Set(vals).size > 8;
 }
@@ -105,8 +104,8 @@ function scanText(text) {
       if (g && m[g] == null) continue;
       const [start, end] = groupSpan(m, g);
       const value = m[g];
-      if (rule.id === 'solana-keypair-json' && !validSolanaArray(value)) continue;
-      if (['generic-secret-assignment', 'binance-credential', 'aws-secret-access-key'].includes(rule.id)) {
+      if (rule.id === 'byte-array-private-key-json' && !validByteArray(value)) continue;
+      if (['generic-secret-assignment', 'aws-secret-access-key'].includes(rule.id)) {
         if (isPlaceholder(value)) continue;
         if (rule.id === 'generic-secret-assignment' && !(/\d/.test(value) && /[A-Za-z]/.test(value))) continue;
       }

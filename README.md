@@ -5,7 +5,7 @@ Real-time, **100% offline** detection of leaked API keys, tokens and private key
 ## Features
 
 - **Live diagnostics** while you type: highlights leaked secrets in every open file (Problems panel + squiggles).
-- **29 detection rules**: OpenAI, Anthropic, AWS, GitHub/GitLab tokens, Stripe, Slack, Google, Hugging Face, npm, PyPI, SendGrid, Twilio, JWTs, PEM private keys, Solana keypair JSON & base58 private keys, EVM private keys, Binance API credentials, and generic high-entropy secret assignments.
+- **28 detection rules**: OpenAI, Anthropic, AWS, GitHub/GitLab tokens, Stripe, Slack, Google, Hugging Face, npm, PyPI, SendGrid, Twilio, JWTs, PEM private keys, private key JSON byte arrays, base58/hex private keys, and generic high-entropy secret assignments.
 - **Masked output**: diagnostics show only a masked preview (e.g. `sk-p****************Xy4z`), never the full secret.
 - **Status bar indicator**: `shield clean` or `shield N secrets`; click to list findings and jump to them.
 - Commands:
